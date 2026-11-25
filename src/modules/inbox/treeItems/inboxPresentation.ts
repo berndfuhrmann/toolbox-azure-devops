@@ -1,4 +1,5 @@
 import { MarkdownString } from "vscode";
+import { formatDateTime } from "../../../common/date/dateFormat";
 import type { InboxEntry } from "../inboxEntry";
 
 export const inboxActiveTag = "inbox.active";
@@ -21,13 +22,13 @@ export function getInboxTooltip(tooltip: string | MarkdownString | undefined, in
   };
   addLine(inbox.reasons.join(", "));
   if (inbox.activity) {
-    addLine(`${inbox.activity.description}, ${new Date(inbox.activity.time).toLocaleString()}`);
+    addLine(`${inbox.activity.description}, ${formatDateTime(inbox.activity.time)}`);
   }
   if (inbox.hasConflict) {
     addLine("Merge conflict");
   }
   if (inbox.backSince !== undefined) {
-    addLine(`Back since ${new Date(inbox.backSince).toLocaleString()}`);
+    addLine(`Back since ${formatDateTime(inbox.backSince)}`);
   }
   return result;
 }
