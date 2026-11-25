@@ -1,5 +1,16 @@
 # Change Log
 
+## [Unreleased]
+
+### Inbox
+
+The new **Inbox** view shows what needs your attention, across all organizations and projects, newest activity first. So far, it contains:
+
+- open work items assigned to you
+- active pull requests you created
+
+**Mark as Done** moves an entry to the _Done_ group. It comes back when somebody else does something relevant, e.g. adds a comment, or when there is a new merge conflict. This is stored on your machine only and changes nothing in Azure DevOps. **Move Back** undoes it.
+
 ## [0.1.0] - Sign In with a Microsoft Account
 
 ### Microsoft Account

@@ -46,6 +46,9 @@ const icons = {
   "user-question": "@tabler/icons/icons/outline/user-question.svg",
   mentioned: "@tabler/icons/icons/outline/at.svg",
   history: "@tabler/icons/icons/outline/history.svg",
+  inbox: "@tabler/icons/icons/outline/inbox.svg",
+  done: "@tabler/icons/icons/outline/check.svg",
+  "move-back": "@tabler/icons/icons/outline/arrow-back-up.svg",
 };
 
 const overlays = {

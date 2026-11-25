@@ -43,6 +43,7 @@ import { PinnedItem } from "../common/items/PinnedItem";
 import { PinnableTreePartProviderMixin } from "../common/treePartProvider/PinnableTreePartProviderMixin";
 
 import {
+  InboxTreeProviderResolver,
   RepositoryTreeProviderResolver,
   PipelineTreeProviderResolver,
   DashboardTreeProviderResolver,
@@ -53,11 +54,6 @@ import {
 } from "./treeProviderResolvers";
 
 // imports
-import { PipelineFolderTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineFolderTreePartProvider";
-import { BacklogContentTreePartProvider } from "../modules/workItem/treePartProviders/BacklogContentTreePartProvider";
-import { DashboardWidgetItem } from "../modules/dashboard/items/DashboardWidgetItem";
-import { GitRepositoryPullRequestStatusTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestStatusTreePartProvider";
-import { MyTeamsTreePartProvider } from "../modules/workItem/treePartProviders/MyTeamsTreePartProvider";
 import {
   AreaPathsItem,
   MyTeamsItem,
@@ -66,27 +62,19 @@ import {
   WorkItemHierarchyItem,
   QueriesItem,
 } from "../modules/workItem/items/WorkItemProjectRootItem";
-import { AssignedToMeTreePartProvider } from "../modules/workItem/treePartProviders/AssignedToMeTreePartProvider";
 import { QueriesTreeItem } from "../modules/workItem/treeItems/QueriesTreeItem";
 import { PipelineRunTimelineItem } from "../modules/pipeline/items/PipelineRunTimelineItem";
 import { WorkItemRevisionFieldChangeTreeItem } from "../modules/workItem/treeItems/WorkItemRevisionFieldChangeTreeItem";
-import { WorkItemTreeItem } from "../modules/workItem/treeItems/WorkItemTreeItem";
-import { PipelineRunItem } from "../modules/pipeline/items/PipelineRunItem";
 import { AreaPathChildrenTreePartProvider } from "../modules/workItem/treePartProviders/AreaPathChildrenTreePartProvider";
+import { PipelineRunItem } from "../modules/pipeline/items/PipelineRunItem";
 import {
   GitRepositoryPullRequestItem,
   openInWebGetUrl as openInWebGetUrlGitRepositoryPullRequest,
 } from "../modules/repository/items/GitRepositoryPullRequestItem";
-import { GitRepositoryItemTreeItem } from "../modules/repository/treeItems/GitRepositoryItemTreeItem";
-import { WorkItemCurrentSprintItem } from "../modules/workItem/items/WorkItemCurrentSprintItem";
 import { PinnedGitRepositoryPullRequestTreePartProvider } from "../modules/repository/treePartProviders/PinnedGitRepositoryPullRequestTreePartProvider";
 import { MentionedTreePartProvider } from "../modules/workItem/treePartProviders/MentionedTreePartProvider";
-import { JobsContainerTreeItem } from "../modules/agents/treeItems/JobsContainerTreeItem";
-import { PinnedPipelineFolderTreePartProvider } from "../modules/pipeline/treePartProviders/PinnedPipelineFolderTreePartProvider";
 import { AttachmentTreePartProvider } from "../modules/workItem/treePartProviders/AttachmentTreePartProvider";
 import { WorkItemLinkedCommitsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedCommitsTreePartProvider";
-import { WorkItemLinkedBuildsTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedBuildsTreeItem";
-import { PipelineTreeItem } from "../modules/pipeline/treeItems/PipelineTreeItem";
 import {
   WorkItemLinkedItemItem,
   openInWebGetUrl as openInWebGetUrlWorkItemLinkedItem,
@@ -96,12 +84,127 @@ import {
   openInWebGetUrl as openInWebGetUrlWorkItemLinkedBranch,
 } from "../modules/workItem/items/WorkItemLinkedItemItem";
 import { GitRepositoryPullRequestReviewerItem } from "../modules/repository/items/GitRepositoryPullRequestReviewerItem";
-import { MissingItem } from "../common/items/MissingItem";
 import { AgentPoolTreeItem } from "../modules/agents/treeItems/AgentPoolTreeItem";
-import { CurrentSprintScopeContentTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintScopeContentTreePartProvider";
 import { GitRepositoryCommitsTreeItem } from "../modules/repository/treeItems/GitRepositoryCommitsTreeItem";
+import { InboxMessageItem } from "../modules/inbox/items/InboxMessageItem";
+import {
+  InboxWorkItemItem,
+  openInWebGetUrl as openInWebGetUrlInboxWorkItem,
+} from "../modules/inbox/items/InboxWorkItemItem";
+import { ProjectRootTreePartProvider } from "../modules/workItem/treePartProviders/ProjectRootTreePartProvider";
+import { WorkItemRevisionTreeItem } from "../modules/workItem/treeItems/WorkItemRevisionTreeItem";
+import { DashboardTreeProvider } from "../modules/dashboard/DashboardTreeProvider";
+import { GitRepositoryCommitTreeItem } from "../modules/repository/treeItems/GitRepositoryCommitTreeItem";
+import { MentionedTreeItem } from "../modules/workItem/treeItems/MentionedTreeItem";
+import { TestPlanTreeProvider } from "../modules/testPlan/TestPlanTreeProvider";
+import { PipelineTreeProvider } from "../modules/pipeline/PipelineTreeProvider";
+import { WorkItemRevisionFieldChangeItem } from "../modules/workItem/items/WorkItemRevisionFieldChangeItem";
+import { InboxDoneGroupTreeItem } from "../modules/inbox/treeItems/InboxDoneGroupTreeItem";
+import { PinnedAgentPoolTreePartProvider } from "../modules/agents/treePartProviders/PinnedAgentPoolTreePartProvider";
+import { GitRepositoryPullRequestCommentThreadTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestCommentThreadTreePartProvider";
+import { PipelineRunTimelineTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineRunTimelineTreePartProvider";
+import { GitRepositoryBranchesTreeItem } from "../modules/repository/treeItems/GitRepositoryBranchesTreeItem";
+import { GitRepositoryTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryTreePartProvider";
+import { PinnedGitRepositoryTreePartProvider } from "../modules/repository/treePartProviders/PinnedGitRepositoryTreePartProvider";
+import { PipelineFolderItem } from "../modules/pipeline/items/PipelineFolderItem";
+import { InboxTreePartProvider } from "../modules/inbox/treePartProviders/InboxTreePartProvider";
+import { AgentTreeItem } from "../modules/agents/treeItems/AgentTreeItem";
+import { WorkItemAttachmentsTreeItem } from "../modules/workItem/treeItems/WorkItemAttachmentsTreeItem";
+import { WorkItemTeamTreeItem } from "../modules/workItem/treeItems/WorkItemTeamTreeItem";
+import { LoadingItem } from "../common/items/LoadingItem";
+import { ProjectItem } from "../modules/core/items/ProjectItem";
+import { RepositoryTreeProvider } from "../modules/repository/RepositoryTreeProvider";
+import { HierarchyRootContentTreePartProvider } from "../modules/workItem/treePartProviders/HierarchyRootContentTreePartProvider";
+import { MyWorkTreeItem } from "../modules/workItem/treeItems/MyWorkTreeItem";
+import { RecentlyModifiedByMeTreeItem } from "../modules/workItem/treeItems/RecentlyModifiedByMeTreeItem";
+import { WorkItemLinkedCommitsTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedCommitsTreeItem";
+import { GitRepositoryBranchTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryBranchTreePartProvider";
+import { GitRepositoryPullRequestStatusItem } from "../modules/repository/items/GitRepositoryPullRequestStatusItem";
+import { InboxExceptionItem } from "../modules/inbox/items/InboxExceptionItem";
+import { AllTeamsTreeItem } from "../modules/workItem/treeItems/AllTeamsTreeItem";
+import { GitRepositoryPullRequestStatusTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestStatusTreeItem";
+import { WorkItemBacklogTreeItem } from "../modules/workItem/treeItems/WorkItemBacklogTreeItem";
+import { openInWebGetUrl as openInWebGetUrlDashboard, DashboardItem } from "../modules/dashboard/items/DashboardItem";
+import { CurrentSprintGroupWorkItemTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintGroupWorkItemTreePartProvider";
+import { AgentJobTreePartProvider } from "../modules/agents/treePartProviders/AgentJobTreePartProvider";
+import { PipelineRunArtifactItem } from "../modules/pipeline/items/PipelineRunArtifactItem";
+import { ProjectTreeItem } from "../modules/core/treeItems/ProjectTreeItem";
+import { WorkItemQueryItem } from "../modules/workItem/items/WorkItemQueryItem";
+import { GitRepositoryPullRequestCommentThreadTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestCommentThreadTreeItem";
+import { WorkItemLinkedWorkItemGroupsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedWorkItemGroupsTreePartProvider";
+import { ProjectTreePartProvider } from "../modules/core/treePartProviders/ProjectTreePartProvider";
+import { AgentsContainerTreeItem } from "../modules/agents/treeItems/AgentsContainerTreeItem";
+import { openInWebGetUrl as openInWebGetUrlWorkItem, WorkItemItem } from "../modules/workItem/items/WorkItemItem";
+import { WorkItemCurrentSprintGroupItem } from "../modules/workItem/items/WorkItemCurrentSprintGroupItem";
+import { GitRepositoryPullRequestReviewersTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestReviewersTreeItem";
+import { GitRepositoryTagTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryTagTreePartProvider";
+import { HierarchyChildrenTreePartProvider } from "../modules/workItem/treePartProviders/HierarchyChildrenTreePartProvider";
+import { PipelineRunTreeItem } from "../modules/pipeline/treeItems/PipelineRunTreeItem";
+import { WorkItemLinkedPullRequestsTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedPullRequestsTreeItem";
+import { QueryFolderChildrenTreePartProvider } from "../modules/workItem/treePartProviders/QueryFolderChildrenTreePartProvider";
+import { PipelineRunArtifactTreeItem } from "../modules/pipeline/treeItems/PipelineRunArtifactTreeItem";
+import { AccountTreePartProvider } from "../modules/core/treePartProviders/AccountTreePartProvider";
+import { AgentsTreeProvider } from "../modules/agents/AgentsTreeProvider";
+import { GitRepositoryItemTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryItemTreePartProvider";
+import { QueriesContentTreePartProvider } from "../modules/workItem/treePartProviders/QueriesContentTreePartProvider";
+import { WorkItemLinkedPullRequestTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedPullRequestTreeItem";
+import { PinnedWorkItemQueryLeafTreePartProvider } from "../modules/workItem/treePartProviders/PinnedWorkItemQueryLeafTreePartProvider";
+import { GitRepositoryTagTreeItem } from "../modules/repository/treeItems/GitRepositoryTagTreeItem";
+import { WorkItemCommentsTreeItem } from "../modules/workItem/treeItems/WorkItemCommentsTreeItem";
+import { DashboardWidgetTreePartProvider } from "../modules/dashboard/treePartProviders/DashboardWidgetTreePartProvider";
+import { AgentJobItem } from "../modules/agents/items/AgentJobItem";
+import { WorkItemCurrentSprintByStateScopeItem } from "../modules/workItem/items/WorkItemCurrentSprintByStateScopeItem";
+import { AreaPathsContentTreePartProvider } from "../modules/workItem/treePartProviders/AreaPathsContentTreePartProvider";
+import {
+  GitRepositoryItem,
+  openInWebGetUrl as openInWebGetUrlGitRepository,
+} from "../modules/repository/items/GitRepositoryItem";
+import { WorkItemLinkedWorkItemsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedWorkItemsTreePartProvider";
+import { WorkItemLinkedItemTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedItemTreeItem";
+import { WorkItemTeamItem } from "../modules/workItem/items/WorkItemTeamItem";
+import { AccountItem } from "../modules/core/items/AccountItem";
+import { WorkItemLinkedBuildTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedBuildTreeItem";
+import { GitRepositoryPullRequestReviewerTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestReviewerTreeItem";
+import { WorkItemAreaPathTreeItem } from "../modules/workItem/treeItems/WorkItemAreaPathTreeItem";
+import { GitRepositoryCommitItem } from "../modules/repository/items/GitRepositoryCommitItem";
+import { PipelineRunArtifactTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineRunArtifactTreePartProvider";
+import { RecentlyModifiedByMeTreePartProvider } from "../modules/workItem/treePartProviders/RecentlyModifiedByMeTreePartProvider";
+import { WorkItemRevisionFieldsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemRevisionFieldsTreePartProvider";
+import { WorkItemLinkedPullRequestsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedPullRequestsTreePartProvider";
+import { AreaPathsTreeItem } from "../modules/workItem/treeItems/AreaPathsTreeItem";
+import { GitRepositoryPullRequestCommentThreadItem } from "../modules/repository/items/GitRepositoryPullRequestCommentThreadItem";
+import { InboxTreeProvider } from "../modules/inbox/InboxTreeProvider";
+import { WorkItemRelationGroupItem } from "../modules/workItem/items/WorkItemRelationGroupItem";
+import { AttachmentItem } from "../modules/workItem/items/AttachmentItem";
+import { WorkItemCurrentSprintUnassignedScopeItem } from "../modules/workItem/items/WorkItemCurrentSprintUnassignedScopeItem";
+import { CurrentSprintScopeTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintScopeTreePartProvider";
+import { GitRepositoryBranchTreeItem } from "../modules/repository/treeItems/GitRepositoryBranchTreeItem";
+import { AssignedToMeTreeItem } from "../modules/workItem/treeItems/AssignedToMeTreeItem";
+import { PipelineFolderTreeItem } from "../modules/pipeline/treeItems/PipelineFolderTreeItem";
+import { WorkItemLinkedCommitTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedCommitTreeItem";
+import { WikiTreeProvider } from "../modules/wiki/WikiTreeProvider";
+import { PinnedWorkItemTeamTreePartProvider } from "../modules/workItem/treePartProviders/PinnedWorkItemTeamTreePartProvider";
+import { PipelineFolderTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineFolderTreePartProvider";
+import { BacklogContentTreePartProvider } from "../modules/workItem/treePartProviders/BacklogContentTreePartProvider";
+import { GitRepositoryPullRequestStatusTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestStatusTreePartProvider";
+import { MyTeamsTreePartProvider } from "../modules/workItem/treePartProviders/MyTeamsTreePartProvider";
+import { DashboardWidgetItem } from "../modules/dashboard/items/DashboardWidgetItem";
+import { AssignedToMeTreePartProvider } from "../modules/workItem/treePartProviders/AssignedToMeTreePartProvider";
+import { WorkItemTreeItem } from "../modules/workItem/treeItems/WorkItemTreeItem";
+import { GitRepositoryItemTreeItem } from "../modules/repository/treeItems/GitRepositoryItemTreeItem";
+import { WorkItemCurrentSprintItem } from "../modules/workItem/items/WorkItemCurrentSprintItem";
+import { JobsContainerTreeItem } from "../modules/agents/treeItems/JobsContainerTreeItem";
+import { PinnedPipelineFolderTreePartProvider } from "../modules/pipeline/treePartProviders/PinnedPipelineFolderTreePartProvider";
+import { InboxDoneTreePartProvider } from "../modules/inbox/treePartProviders/InboxDoneTreePartProvider";
+import { InboxPullRequestTreeItem } from "../modules/inbox/treeItems/InboxPullRequestTreeItem";
+import { WorkItemLinkedBuildsTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedBuildsTreeItem";
+import { PipelineTreeItem } from "../modules/pipeline/treeItems/PipelineTreeItem";
+import { MissingItem } from "../common/items/MissingItem";
+import { CurrentSprintScopeContentTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintScopeContentTreePartProvider";
+import { InboxWorkItemTreeItem } from "../modules/inbox/treeItems/InboxWorkItemTreeItem";
 import { AreaPathHierarchyRootTreePartProvider } from "../modules/workItem/treePartProviders/AreaPathHierarchyRootTreePartProvider";
 import { WorkItemLinkedBranchesTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedBranchesTreePartProvider";
+import { InboxMessageTreeItem } from "../modules/inbox/treeItems/InboxMessageTreeItem";
 import { ExceptionTreeItem } from "../common/treeItems/ExceptionTreeItem";
 import { WorkItemCurrentSprintByAssigneeScopeTreeItem } from "../modules/workItem/treeItems/WorkItemCurrentSprintByAssigneeScopeTreeItem";
 import { WorkItemLinkedBranchesTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedBranchesTreeItem";
@@ -110,149 +213,66 @@ import { WorkItemHierarchyTreeItem } from "../modules/workItem/treeItems/WorkIte
 import { ExceptionItem } from "../common/items/ExceptionItem";
 import { GitRepositoryPullRequestsTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestsTreeItem";
 import { GitRepositoryPullRequestTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestTreeItem";
-import { ProjectRootTreePartProvider } from "../modules/workItem/treePartProviders/ProjectRootTreePartProvider";
-import { WorkItemRevisionTreeItem } from "../modules/workItem/treeItems/WorkItemRevisionTreeItem";
-import { DashboardTreeProvider } from "../modules/dashboard/DashboardTreeProvider";
-import { GitRepositoryCommitTreeItem } from "../modules/repository/treeItems/GitRepositoryCommitTreeItem";
 import { GitRepositoryPullRequestReviewerTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestReviewerTreePartProvider";
 import { GitRepositoryTagItem } from "../modules/repository/items/GitRepositoryTagItem";
-import { MentionedTreeItem } from "../modules/workItem/treeItems/MentionedTreeItem";
 import { WorkItemHistoryTreeItem } from "../modules/workItem/treeItems/WorkItemHistoryTreeItem";
 import { DashboardWidgetTreeItem } from "../modules/dashboard/treeItems/DashboardWidgetTreeItem";
 import { AttachmentTreeItem } from "../modules/workItem/treeItems/AttachmentTreeItem";
-import { TestPlanTreeProvider } from "../modules/testPlan/TestPlanTreeProvider";
-import { PipelineTreeProvider } from "../modules/pipeline/PipelineTreeProvider";
-import { WorkItemRevisionFieldChangeItem } from "../modules/workItem/items/WorkItemRevisionFieldChangeItem";
 import { WorkItemCommentsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemCommentsTreePartProvider";
 import { PipelineItem, openInWebGetUrl as openInWebGetUrlPipeline } from "../modules/pipeline/items/PipelineItem";
 import { GitRepositoryItemsTreeItem } from "../modules/repository/treeItems/GitRepositoryItemsTreeItem";
-import { PinnedAgentPoolTreePartProvider } from "../modules/agents/treePartProviders/PinnedAgentPoolTreePartProvider";
-import { GitRepositoryPullRequestCommentThreadTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestCommentThreadTreePartProvider";
-import { PipelineRunTimelineTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineRunTimelineTreePartProvider";
-import { GitRepositoryBranchesTreeItem } from "../modules/repository/treeItems/GitRepositoryBranchesTreeItem";
-import { AgentJobsContainerTreeItem } from "../modules/agents/treeItems/AgentJobsContainerTreeItem";
-import { GitRepositoryTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryTreePartProvider";
 import { QueryResultsTreePartProvider } from "../modules/workItem/treePartProviders/QueryResultsTreePartProvider";
-import { PinnedGitRepositoryTreePartProvider } from "../modules/repository/treePartProviders/PinnedGitRepositoryTreePartProvider";
-import { PipelineFolderItem } from "../modules/pipeline/items/PipelineFolderItem";
-import { AgentTreeItem } from "../modules/agents/treeItems/AgentTreeItem";
-import { WorkItemAttachmentsTreeItem } from "../modules/workItem/treeItems/WorkItemAttachmentsTreeItem";
-import { WorkItemTeamTreeItem } from "../modules/workItem/treeItems/WorkItemTeamTreeItem";
-import { LoadingItem } from "../common/items/LoadingItem";
-import { ProjectItem } from "../modules/core/items/ProjectItem";
+import { AgentJobsContainerTreeItem } from "../modules/agents/treeItems/AgentJobsContainerTreeItem";
 import { GitRepositoryPullRequestTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestTreePartProvider";
 import { AllTeamsTreePartProvider } from "../modules/workItem/treePartProviders/AllTeamsTreePartProvider";
 import { WorkItemCurrentSprintGroupTreeItem } from "../modules/workItem/treeItems/WorkItemCurrentSprintGroupTreeItem";
-import { RepositoryTreeProvider } from "../modules/repository/RepositoryTreeProvider";
-import { HierarchyRootContentTreePartProvider } from "../modules/workItem/treePartProviders/HierarchyRootContentTreePartProvider";
 import { PinnedWorkItemAreaPathTreePartProvider } from "../modules/workItem/treePartProviders/PinnedWorkItemAreaPathTreePartProvider";
 import { PipelineRunTimelineTreeItem } from "../modules/pipeline/treeItems/PipelineRunTimelineTreeItem";
-import { MyWorkTreeItem } from "../modules/workItem/treeItems/MyWorkTreeItem";
-import { RecentlyModifiedByMeTreeItem } from "../modules/workItem/treeItems/RecentlyModifiedByMeTreeItem";
 import { WorkItemCurrentSprintTreeItem } from "../modules/workItem/treeItems/WorkItemCurrentSprintTreeItem";
 import { GitRepositoryTreeItem } from "../modules/repository/treeItems/GitRepositoryTreeItem";
 import { WorkItemCommentItem } from "../modules/workItem/items/WorkItemCommentItem";
-import { WorkItemLinkedCommitsTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedCommitsTreeItem";
-import { GitRepositoryPullRequestStatusItem } from "../modules/repository/items/GitRepositoryPullRequestStatusItem";
-import { GitRepositoryBranchTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryBranchTreePartProvider";
-import { AllTeamsTreeItem } from "../modules/workItem/treeItems/AllTeamsTreeItem";
-import { GitRepositoryPullRequestStatusTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestStatusTreeItem";
-import { WorkItemBacklogTreeItem } from "../modules/workItem/treeItems/WorkItemBacklogTreeItem";
-import { openInWebGetUrl as openInWebGetUrlDashboard, DashboardItem } from "../modules/dashboard/items/DashboardItem";
-import { PipelineRunArtifactItem } from "../modules/pipeline/items/PipelineRunArtifactItem";
-import { ProjectTreeItem } from "../modules/core/treeItems/ProjectTreeItem";
-import { CurrentSprintGroupWorkItemTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintGroupWorkItemTreePartProvider";
-import { AgentJobTreePartProvider } from "../modules/agents/treePartProviders/AgentJobTreePartProvider";
-import { WorkItemQueryItem } from "../modules/workItem/items/WorkItemQueryItem";
-import { GitRepositoryPullRequestCommentThreadTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestCommentThreadTreeItem";
-import { WorkItemLinkedWorkItemGroupsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedWorkItemGroupsTreePartProvider";
+import { InboxDoneGroupItem } from "../modules/inbox/items/InboxDoneGroupItem";
 import { WorkItemRevisionItem } from "../modules/workItem/items/WorkItemRevisionItem";
-import { AgentsContainerTreeItem } from "../modules/agents/treeItems/AgentsContainerTreeItem";
-import { ProjectTreePartProvider } from "../modules/core/treePartProviders/ProjectTreePartProvider";
+import { WorkItemHistoryTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemHistoryTreePartProvider";
 import { WorkItemAreaPathItem } from "../modules/workItem/items/WorkItemAreaPathItem";
 import { MyTeamsTreeItem } from "../modules/workItem/treeItems/MyTeamsTreeItem";
-import { WorkItemHistoryTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemHistoryTreePartProvider";
 import { GitRepositoryPullRequestWorkItemTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryPullRequestWorkItemTreePartProvider";
 import { WorkItemCommentTreeItem } from "../modules/workItem/treeItems/WorkItemCommentTreeItem";
 import { DashboardTreeItem } from "../modules/dashboard/treeItems/DashboardTreeItem";
-import { openInWebGetUrl as openInWebGetUrlWorkItem, WorkItemItem } from "../modules/workItem/items/WorkItemItem";
-import { WorkItemCurrentSprintGroupItem } from "../modules/workItem/items/WorkItemCurrentSprintGroupItem";
 import { AgentPoolTreePartProvider } from "../modules/agents/treePartProviders/AgentPoolTreePartProvider";
-import { GitRepositoryPullRequestReviewersTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestReviewersTreeItem";
 import { WorkItemTreeProvider } from "../modules/workItem/WorkItemTreeProvider";
 import { PipelineTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineTreePartProvider";
-import { GitRepositoryTagTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryTagTreePartProvider";
-import { HierarchyChildrenTreePartProvider } from "../modules/workItem/treePartProviders/HierarchyChildrenTreePartProvider";
 import { AgentItem } from "../modules/agents/items/AgentItem";
-import { PipelineRunTreeItem } from "../modules/pipeline/treeItems/PipelineRunTreeItem";
 import { AccountTreeItem } from "../modules/core/treeItems/AccountTreeItem";
-import { WorkItemLinkedPullRequestsTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedPullRequestsTreeItem";
-import { QueryFolderChildrenTreePartProvider } from "../modules/workItem/treePartProviders/QueryFolderChildrenTreePartProvider";
+import { InboxExceptionTreeItem } from "../modules/inbox/treeItems/InboxExceptionTreeItem";
 import { GitRepositoryBranchItem } from "../modules/repository/items/GitRepositoryBranchItem";
-import { PipelineRunArtifactTreeItem } from "../modules/pipeline/treeItems/PipelineRunArtifactTreeItem";
-import { AccountTreePartProvider } from "../modules/core/treePartProviders/AccountTreePartProvider";
-import { AgentsTreeProvider } from "../modules/agents/AgentsTreeProvider";
-import { GitRepositoryItemTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryItemTreePartProvider";
-import { QueriesContentTreePartProvider } from "../modules/workItem/treePartProviders/QueriesContentTreePartProvider";
+import {
+  InboxPullRequestItem,
+  openInWebGetUrl as openInWebGetUrlInboxPullRequest,
+} from "../modules/inbox/items/InboxPullRequestItem";
 import { LoadingTreeItem } from "../common/treeItems/LoadingTreeItem";
-import { WorkItemLinkedPullRequestTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedPullRequestTreeItem";
 import { WorkItemCurrentSprintByAssigneeScopeItem } from "../modules/workItem/items/WorkItemCurrentSprintByAssigneeScopeItem";
 import { WorkItemLinkedBranchTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedBranchTreeItem";
-import { GitRepositoryTagTreeItem } from "../modules/repository/treeItems/GitRepositoryTagTreeItem";
-import { WorkItemCommentsTreeItem } from "../modules/workItem/treeItems/WorkItemCommentsTreeItem";
-import { PinnedWorkItemQueryLeafTreePartProvider } from "../modules/workItem/treePartProviders/PinnedWorkItemQueryLeafTreePartProvider";
-import { DashboardWidgetTreePartProvider } from "../modules/dashboard/treePartProviders/DashboardWidgetTreePartProvider";
 import { WorkItemQueryLeafTreeItem } from "../modules/workItem/treeItems/WorkItemQueryLeafTreeItem";
-import { AgentJobItem } from "../modules/agents/items/AgentJobItem";
 import { CurrentSprintTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintTreePartProvider";
-import { WorkItemCurrentSprintByStateScopeItem } from "../modules/workItem/items/WorkItemCurrentSprintByStateScopeItem";
-import { AreaPathsContentTreePartProvider } from "../modules/workItem/treePartProviders/AreaPathsContentTreePartProvider";
-import {
-  GitRepositoryItem,
-  openInWebGetUrl as openInWebGetUrlGitRepository,
-} from "../modules/repository/items/GitRepositoryItem";
-import { WorkItemLinkedItemTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedItemTreeItem";
-import { WorkItemLinkedWorkItemsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedWorkItemsTreePartProvider";
-import { WorkItemTeamItem } from "../modules/workItem/items/WorkItemTeamItem";
 import { AgentTreePartProvider } from "../modules/agents/treePartProviders/AgentTreePartProvider";
-import { AccountItem } from "../modules/core/items/AccountItem";
 import { PinnedPipelineTreePartProvider } from "../modules/pipeline/treePartProviders/PinnedPipelineTreePartProvider";
 import { WorkItemRelationGroupTreeItem } from "../modules/workItem/treeItems/WorkItemRelationGroupTreeItem";
-import { WorkItemLinkedBuildTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedBuildTreeItem";
-import { GitRepositoryPullRequestReviewerTreeItem } from "../modules/repository/treeItems/GitRepositoryPullRequestReviewerTreeItem";
-import { WorkItemAreaPathTreeItem } from "../modules/workItem/treeItems/WorkItemAreaPathTreeItem";
-import { GitRepositoryCommitItem } from "../modules/repository/items/GitRepositoryCommitItem";
 import { GitRepositoryTagsTreeItem } from "../modules/repository/treeItems/GitRepositoryTagsTreeItem";
-import { PipelineRunArtifactTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineRunArtifactTreePartProvider";
-import { GitRepositoryItemItem } from "../modules/repository/items/GitRepositoryItemItem";
 import { GitRepositoryCommitTreePartProvider } from "../modules/repository/treePartProviders/GitRepositoryCommitTreePartProvider";
 import { WorkItemLinkedBuildsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedBuildsTreePartProvider";
-import { RecentlyModifiedByMeTreePartProvider } from "../modules/workItem/treePartProviders/RecentlyModifiedByMeTreePartProvider";
-import { WorkItemRevisionFieldsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemRevisionFieldsTreePartProvider";
+import { GitRepositoryItemItem } from "../modules/repository/items/GitRepositoryItemItem";
 import { PinnedAgentTreePartProvider } from "../modules/agents/treePartProviders/PinnedAgentTreePartProvider";
 import { DashboardsContainerTreeItem } from "../modules/dashboard/treeItems/DashboardsContainerTreeItem";
-import { WorkItemLinkedPullRequestsTreePartProvider } from "../modules/workItem/treePartProviders/WorkItemLinkedPullRequestsTreePartProvider";
-import { AreaPathsTreeItem } from "../modules/workItem/treeItems/AreaPathsTreeItem";
-import { GitRepositoryPullRequestCommentThreadItem } from "../modules/repository/items/GitRepositoryPullRequestCommentThreadItem";
 import { PipelineArtifactsTreeItem } from "../modules/pipeline/treeItems/PipelineArtifactsTreeItem";
 import { WorkItemCurrentSprintByStateScopeTreeItem } from "../modules/workItem/treeItems/WorkItemCurrentSprintByStateScopeTreeItem";
-import { WorkItemRelationGroupItem } from "../modules/workItem/items/WorkItemRelationGroupItem";
 import { DashboardTreePartProvider } from "../modules/dashboard/treePartProviders/DashboardTreePartProvider";
-import { AttachmentItem } from "../modules/workItem/items/AttachmentItem";
 import { AgentPoolItem } from "../modules/agents/items/AgentPoolItem";
-import { WorkItemCurrentSprintUnassignedScopeItem } from "../modules/workItem/items/WorkItemCurrentSprintUnassignedScopeItem";
-import { CurrentSprintScopeTreePartProvider } from "../modules/workItem/treePartProviders/CurrentSprintScopeTreePartProvider";
-import { GitRepositoryBranchTreeItem } from "../modules/repository/treeItems/GitRepositoryBranchTreeItem";
-import { AssignedToMeTreeItem } from "../modules/workItem/treeItems/AssignedToMeTreeItem";
-import { PipelineFolderTreeItem } from "../modules/pipeline/treeItems/PipelineFolderTreeItem";
 import { WorkItemQueryFolderTreeItem } from "../modules/workItem/treeItems/WorkItemQueryFolderTreeItem";
 import { AgentJobTreeItem } from "../modules/agents/treeItems/AgentJobTreeItem";
-import { WorkItemLinkedCommitTreeItem } from "../modules/workItem/treeItems/WorkItemLinkedCommitTreeItem";
 import { PinnedWorkItemTreePartProvider } from "../modules/workItem/treePartProviders/PinnedWorkItemTreePartProvider";
 import { PipelineRunTreePartProvider } from "../modules/pipeline/treePartProviders/PipelineRunTreePartProvider";
-import { WikiTreeProvider } from "../modules/wiki/WikiTreeProvider";
 import { WorkItemCurrentSprintUnassignedScopeTreeItem } from "../modules/workItem/treeItems/WorkItemCurrentSprintUnassignedScopeTreeItem";
-import { PinnedWorkItemTeamTreePartProvider } from "../modules/workItem/treePartProviders/PinnedWorkItemTeamTreePartProvider";
 
 export function registerServices(container: Container) {
   container.bind<AlertService>(types.AlertService).to(AlertService).inSingletonScope();
@@ -299,6 +319,7 @@ export function registerServices(container: Container) {
 }
 
 export function registerTreeProvider(container: Container) {
+  container.bind<InboxTreeProvider>(types.InboxTreeProvider).to(InboxTreeProvider).inSingletonScope();
   container.bind<RepositoryTreeProvider>(types.RepositoryTreeProvider).to(RepositoryTreeProvider).inSingletonScope();
   container.bind<PipelineTreeProvider>(types.PipelineTreeProvider).to(PipelineTreeProvider).inSingletonScope();
   container.bind<DashboardTreeProvider>(types.DashboardTreeProvider).to(DashboardTreeProvider).inSingletonScope();
@@ -309,6 +330,10 @@ export function registerTreeProvider(container: Container) {
 }
 
 export function registerTreeProviderResolver(container: Container) {
+  container
+    .bind<InboxTreeProviderResolver>(types.InboxTreeProviderResolver)
+    .to(InboxTreeProviderResolver)
+    .inSingletonScope();
   container
     .bind<RepositoryTreeProviderResolver>(types.RepositoryTreeProviderResolver)
     .to(RepositoryTreeProviderResolver)
@@ -342,6 +367,11 @@ export function registerTreeProviderResolver(container: Container) {
 export function registerTreePartProvider(container: Container) {
   container.bind<AccountTreePartProvider>(types.AccountTreePartProvider).to(AccountTreePartProvider).inSingletonScope();
   container.bind<ProjectTreePartProvider>(types.ProjectTreePartProvider).to(ProjectTreePartProvider).inSingletonScope();
+  container.bind<InboxTreePartProvider>(types.InboxTreePartProvider).to(InboxTreePartProvider).inSingletonScope();
+  container
+    .bind<InboxDoneTreePartProvider>(types.InboxDoneTreePartProvider)
+    .to(InboxDoneTreePartProvider)
+    .inSingletonScope();
   container
     .bind<GitRepositoryTreePartProvider>(types.GitRepositoryTreePartProvider)
     .to(PinnableTreePartProviderMixin(GitRepositoryTreePartProvider, types.PinnedGitRepositoryTreePartProvider))
@@ -625,6 +655,42 @@ export function registerTreeItem(container: Container) {
         RefreshableTreeItemMixin(injectable),
         context.get<IconService>(types.IconService),
       );
+    });
+  container
+    .bind<Constructor<InboxWorkItemTreeItem<InboxWorkItemItem>>>(types.InboxWorkItemTreeItem)
+    .toConstantValue(InboxWorkItemTreeItem)
+    .onActivation((context, injectable) => {
+      return ExtensionContextTreeItemMixin(
+        RefreshableTreeItemMixin(OpenInWebTreeItemMixin(injectable, openInWebGetUrlInboxWorkItem)),
+        context.get<IconService>(types.IconService),
+      );
+    });
+  container
+    .bind<Constructor<InboxPullRequestTreeItem<InboxPullRequestItem>>>(types.InboxPullRequestTreeItem)
+    .toConstantValue(InboxPullRequestTreeItem)
+    .onActivation((context, injectable) => {
+      return ExtensionContextTreeItemMixin(
+        RefreshableTreeItemMixin(OpenInWebTreeItemMixin(injectable, openInWebGetUrlInboxPullRequest)),
+        context.get<IconService>(types.IconService),
+      );
+    });
+  container
+    .bind<Constructor<InboxExceptionTreeItem<InboxExceptionItem>>>(types.InboxExceptionTreeItem)
+    .toConstantValue(InboxExceptionTreeItem)
+    .onActivation((context, injectable) => {
+      return ExtensionContextTreeItemMixin(injectable, context.get<IconService>(types.IconService));
+    });
+  container
+    .bind<Constructor<InboxDoneGroupTreeItem<InboxDoneGroupItem>>>(types.InboxDoneGroupTreeItem)
+    .toConstantValue(InboxDoneGroupTreeItem)
+    .onActivation((context, injectable) => {
+      return ExtensionContextTreeItemMixin(injectable, context.get<IconService>(types.IconService));
+    });
+  container
+    .bind<Constructor<InboxMessageTreeItem<InboxMessageItem>>>(types.InboxMessageTreeItem)
+    .toConstantValue(InboxMessageTreeItem)
+    .onActivation((context, injectable) => {
+      return ExtensionContextTreeItemMixin(injectable, context.get<IconService>(types.IconService));
     });
   container
     .bind<Constructor<GitRepositoryTreeItem<GitRepositoryItem>>>(types.GitRepositoryTreeItem)

@@ -17,7 +17,13 @@ The extension then tests the connection. If it fails, you can still save the org
 
 ## Tree Views
 
-The extension provides four views into your Azure DevOps data.
+The extension provides five views into your Azure DevOps data.
+
+### Inbox
+
+- Open work items assigned to you and pull requests you created, across all organizations and projects
+- Newest activity by others first
+- **Mark as Done** what you have dealt with. It returns when there is new activity by others or a new merge conflict. This is only stored on your machine and changes nothing in Azure DevOps.
 
 ### Work Items
 

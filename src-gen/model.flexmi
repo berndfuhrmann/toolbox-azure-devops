@@ -611,6 +611,44 @@
     typeImportName="WorkItemTrackingProcessDefinitions"
   />
   <treeProvider
+    name="InboxTreeProvider"
+    module="inbox"
+    treePartProvider="InboxTreePartProvider,InboxDoneTreePartProvider,GitRepositoryPullRequestContentCombiningTreePartProvider,GitRepositoryPullRequestReviewerTreePartProvider,GitRepositoryPullRequestStatusTreePartProvider,GitRepositoryPullRequestCommentThreadTreePartProvider,GitRepositoryPullRequestWorkItemTreePartProvider,WorkItemContentsCombiningTreePartProvider,WorkItemDetailStaticTreePartProvider,HierarchyChildrenTreePartProvider,WorkItemLinkedWorkItemGroupsTreePartProvider,WorkItemCommentsTreePartProvider,WorkItemHistoryTreePartProvider,WorkItemRevisionFieldsTreePartProvider,AttachmentTreePartProvider,WorkItemLinkedCommitsTreePartProvider,WorkItemLinkedPullRequestsTreePartProvider,WorkItemLinkedBranchesTreePartProvider,WorkItemLinkedBuildsTreePartProvider,WorkItemLinkedWorkItemsTreePartProvider"
+  >
+    <treeProviderRule treePartProvider="InboxTreePartProvider" />
+    <treeProviderRule treeitem="InboxDoneGroupTreeItem" treePartProvider="InboxDoneTreePartProvider" />
+    <treeProviderRule
+      treeitem="GitRepositoryPullRequestTreeItem"
+      treePartProvider="GitRepositoryPullRequestContentCombiningTreePartProvider"
+    />
+    <treeProviderRule
+      treeitem="GitRepositoryPullRequestReviewersTreeItem"
+      treePartProvider="GitRepositoryPullRequestReviewerTreePartProvider"
+    />
+    <treeProviderRule treeitem="WorkItemTreeItem" treePartProvider="WorkItemContentsCombiningTreePartProvider" />
+    <treeProviderRule treeitem="WorkItemCommentsTreeItem" treePartProvider="WorkItemCommentsTreePartProvider" />
+    <treeProviderRule treeitem="WorkItemHistoryTreeItem" treePartProvider="WorkItemHistoryTreePartProvider" />
+    <treeProviderRule treeitem="WorkItemRevisionTreeItem" treePartProvider="WorkItemRevisionFieldsTreePartProvider" />
+    <treeProviderRule treeitem="WorkItemAttachmentsTreeItem" treePartProvider="AttachmentTreePartProvider" />
+    <treeProviderRule
+      treeitem="WorkItemLinkedCommitsTreeItem"
+      treePartProvider="WorkItemLinkedCommitsTreePartProvider"
+    />
+    <treeProviderRule
+      treeitem="WorkItemLinkedPullRequestsTreeItem"
+      treePartProvider="WorkItemLinkedPullRequestsTreePartProvider"
+    />
+    <treeProviderRule
+      treeitem="WorkItemLinkedBranchesTreeItem"
+      treePartProvider="WorkItemLinkedBranchesTreePartProvider"
+    />
+    <treeProviderRule treeitem="WorkItemLinkedBuildsTreeItem" treePartProvider="WorkItemLinkedBuildsTreePartProvider" />
+    <treeProviderRule
+      treeitem="WorkItemRelationGroupTreeItem"
+      treePartProvider="WorkItemLinkedWorkItemsTreePartProvider"
+    />
+  </treeProvider>
+  <treeProvider
     name="RepositoryTreeProvider"
     module="repository"
     treePartProvider="RepositoryRootDeduplicatingTreePartProvider,GitRepositoryDetailStaticTreePartProvider,GitRepositoryBranchDetailStaticTreePartProvider,GitRepositoryCommitDetailStaticTreePartProvider,GitRepositoryPullRequestContentCombiningTreePartProvider,GitRepositoryTreePartProvider,GitRepositoryBranchTreePartProvider,GitRepositoryCommitTreePartProvider,GitRepositoryTagTreePartProvider,GitRepositoryPullRequestTreePartProvider,GitRepositoryPullRequestReviewerTreePartProvider,GitRepositoryPullRequestStatusTreePartProvider,GitRepositoryPullRequestCommentThreadTreePartProvider,GitRepositoryPullRequestWorkItemTreePartProvider,GitRepositoryItemTreePartProvider,PinnedGitRepositoryTreePartProvider,PinnedGitRepositoryPullRequestTreePartProvider,WorkItemContentsCombiningTreePartProvider,WorkItemDetailStaticTreePartProvider,HierarchyChildrenTreePartProvider,WorkItemLinkedWorkItemGroupsTreePartProvider,WorkItemCommentsTreePartProvider,WorkItemHistoryTreePartProvider,WorkItemRevisionFieldsTreePartProvider,AttachmentTreePartProvider,WorkItemLinkedCommitsTreePartProvider,WorkItemLinkedPullRequestsTreePartProvider,WorkItemLinkedBranchesTreePartProvider,WorkItemLinkedBuildsTreePartProvider,WorkItemLinkedWorkItemsTreePartProvider"
@@ -792,6 +830,7 @@
   </treeProvider>
 
   <!-- Views (1:1 with TreeProviders) -->
+  <view name="Inbox" viewId="inbox" contextualTitle="Inbox" icon="resources/dark/inbox.svg" />
   <view name="WorkItem" viewId="workItem" contextualTitle="Work Items" icon="resources/dark/work-item.svg" />
   <view name="Repository" viewId="repository" contextualTitle="Repositories" icon="resources/dark/git.svg" />
   <view name="Pipeline" viewId="pipeline" contextualTitle="Pipelines" icon="resources/dark/pipeline.svg" />
@@ -828,6 +867,22 @@
   />
   <treeItem name="AccountTreeItem" module="core" refreshable="true" />
   <treeItem name="ProjectTreeItem" module="core" refreshable="true" />
+
+  <treepartprovider
+    name="InboxTreePartProvider"
+    module="inbox"
+    produces="InboxExceptionTreeItem,InboxWorkItemTreeItem,InboxPullRequestTreeItem,InboxMessageTreeItem,InboxDoneGroupTreeItem"
+  />
+  <treepartprovider
+    name="InboxDoneTreePartProvider"
+    module="inbox"
+    produces="InboxWorkItemTreeItem,InboxPullRequestTreeItem"
+  />
+  <treeItem name="InboxWorkItemTreeItem" module="inbox" inWeb="true" refreshable="true" />
+  <treeItem name="InboxPullRequestTreeItem" module="inbox" inWeb="true" refreshable="true" />
+  <treeItem name="InboxExceptionTreeItem" module="inbox" />
+  <treeItem name="InboxDoneGroupTreeItem" module="inbox" />
+  <treeItem name="InboxMessageTreeItem" module="inbox" />
 
   <treepartprovider
     name="GitRepositoryTreePartProvider"
@@ -1610,6 +1665,40 @@
   >
     <menuLocation location="view/title" when="!false" group="navigation" />
     <menuLocation location="view/item/context" when="viewItem =~ /,refreshable,/" group="inline@2" />
+  </command>
+  <command
+    name="inbox.markAsDone"
+    handler="inboxMarkAsDoneAction"
+    importPath="/modules/inbox/actions/inboxActions"
+    needsContainer="true"
+    title="Mark as Done"
+    icon="done"
+  >
+    <menuLocation location="view/item/context" when="viewItem =~ /,inbox.active,/" group="inline@1" />
+    <menuLocation location="view/item/context" when="viewItem =~ /,inbox.active,/" group="navigation" />
+  </command>
+  <command
+    name="inbox.moveBack"
+    handler="inboxMoveBackAction"
+    importPath="/modules/inbox/actions/inboxActions"
+    needsContainer="true"
+    title="Move Back"
+    icon="move-back"
+  >
+    <menuLocation location="view/item/context" when="viewItem =~ /,inbox.done,/" group="inline@1" />
+    <menuLocation location="view/item/context" when="viewItem =~ /,inbox.done,/" group="navigation" />
+  </command>
+  <command
+    name="inbox.refresh"
+    handler="inboxRefreshAction"
+    importPath="/modules/inbox/actions/inboxActions"
+    needsContainer="true"
+    title="Refresh Inbox"
+    icon="refresh"
+  >
+    <menuLocation location="view/title" when="!toolbox-azure-devops-by-bf.hasNoAccounts" group="navigation">
+      <allowInView>inbox</allowInView>
+    </menuLocation>
   </command>
   <command
     name="workItem.downloadAttachment"

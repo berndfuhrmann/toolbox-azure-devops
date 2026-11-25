@@ -27,6 +27,18 @@ The Azure DevOps Helper extension provides an intuitive way to access Microsoft 
 
 - **Auto-Refresh Interval**: Configure automatic data refresh interval in milliseconds (`azure-devops-helper.autoRefreshInterval`)
 
+## Inbox Features
+
+A flat list of what needs the user's attention, across all accounts and projects (`src/modules/inbox`).
+
+- **Sources** (`InboxSource`): open work items assigned to the user (200 per account), active pull requests created by the user (100 per account)
+- **Relevant activity** drives both sorting and reactivation:
+  - Pull requests: comments, votes and pushes by others; new merge conflicts. Resolving or reactivating threads is not considered, since the server does not tell who did it.
+  - Work items: comments and changes of important fields by others; being assigned or reopened, regardless of who did it
+- **Mark as Done / Move Back**: stored per account in the global state, never changes Azure DevOps. Markers remember the latest displayed activity and are removed after a complete load without the entry.
+- **No pinning** of inbox entries
+- **Prepared**: named sort orders and grouping (`inboxArrangement.ts`)
+
 ## Repository Features
 
 The extension provides a comprehensive view of Git repositories within Azure DevOps projects.

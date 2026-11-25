@@ -27,6 +27,8 @@ import { BuildLogTextDocumentContentProviderPart } from "./modules/pipeline/Buil
 import { PipelineDefinitionTextDocumentContentProviderPart } from "./modules/pipeline/PipelineDefinitionTextDocumentContentProviderPart";
 import { RepositoryItemTextDocumentContentProviderPart } from "./modules/repository/RepositoryItemTextDocumentContentProviderPart";
 import { SettingsService } from "./common/SettingsService";
+import { InboxMarkerService } from "./modules/inbox/services/InboxMarkerService";
+import { InboxService } from "./modules/inbox/services/InboxService";
 
 export function createContainer(context: vscode.ExtensionContext) {
   const container = new Container();
@@ -75,6 +77,8 @@ export function createContainer(context: vscode.ExtensionContext) {
     .bind<CombinedTextDocumentContentProvider>(types.CombinedTextDocumentContentProvider)
     .to(CombinedTextDocumentContentProvider)
     .inSingletonScope();
+  container.bind<InboxMarkerService>(types.InboxMarkerService).to(InboxMarkerService).inSingletonScope();
+  container.bind<InboxService>(types.InboxService).to(InboxService).inSingletonScope();
   registerTreeProvider(container);
   registerTreePartProvider(container);
   registerTreeItem(container);

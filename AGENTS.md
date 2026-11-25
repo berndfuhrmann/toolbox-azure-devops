@@ -76,7 +76,7 @@ pnpm run src-gen
 
 ## TreeProvider Conventions
 
-- **Pinned Items**: When implementing tree provider sorting, pinned items should always be sorted before normal items in the tree view
+- **Pinned Items**: When implementing tree provider sorting, pinned items should always be sorted before normal items in the tree view. Exception: the Inbox, where pinning its entries is not available
 
 ## Adding a New Command
 

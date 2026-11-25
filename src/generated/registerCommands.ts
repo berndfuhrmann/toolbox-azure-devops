@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { Container } from "inversify";
 import { extensionName } from "../config";
+import { inboxMoveBackAction, inboxMarkAsDoneAction, inboxRefreshAction } from "../modules/inbox/actions/inboxActions";
 import {
   workItemSetAssignedToAction,
   workItemCopyIdAction,
@@ -49,6 +50,15 @@ export function registerCommands(context: vscode.ExtensionContext, container: Co
   context.subscriptions.push(vscode.commands.registerCommand(extensionName + ".pin", handlePinAction));
   context.subscriptions.push(vscode.commands.registerCommand(extensionName + ".unpin", handleUnpinAction));
   context.subscriptions.push(vscode.commands.registerCommand(extensionName + ".refresh", handleRefreshAction));
+  context.subscriptions.push(
+    vscode.commands.registerCommand(extensionName + ".inbox.markAsDone", inboxMarkAsDoneAction(container)),
+  );
+  context.subscriptions.push(
+    vscode.commands.registerCommand(extensionName + ".inbox.moveBack", inboxMoveBackAction(container)),
+  );
+  context.subscriptions.push(
+    vscode.commands.registerCommand(extensionName + ".inbox.refresh", inboxRefreshAction(container)),
+  );
   context.subscriptions.push(
     vscode.commands.registerCommand(
       extensionName + ".workItem.downloadAttachment",
