@@ -37,7 +37,13 @@ export class GitRepositoryPullRequestCommentTreePartProvider extends TreePartPro
   ): Observable<ItemInformation<GitRepositoryPullRequestCommentItem | Exception>> {
     return context.pipe(
       map((context) => ({
-        items: context.replies.map((comment) => createGitRepositoryPullRequestCommentItem(context, comment)),
+        // a thread with a single comment is shown as a leaf; otherwise every comment, including the first, is a child
+        items:
+          context.replies.length > 0
+            ? [context.firstComment, ...context.replies].map((comment) =>
+                createGitRepositoryPullRequestCommentItem(context, comment),
+              )
+            : [],
       })),
       fromArrayWithItemInformation((item: GitRepositoryPullRequestCommentItem) => `${item.comment.id!}`),
     );

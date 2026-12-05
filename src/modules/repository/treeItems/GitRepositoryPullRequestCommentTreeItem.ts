@@ -1,6 +1,12 @@
 import { AbstractTreeItem } from "../../../common/treeItems/AbstractTreeItem";
 import { GitRepositoryPullRequestCommentItem } from "../items/GitRepositoryPullRequestCommentItem";
-import { getCommentLabel, getLikesDescription, getLikesTooltip, getLikeTags } from "../services/pullRequestComments";
+import {
+  getCommentLabel,
+  getCommentTooltip,
+  getLikesDescription,
+  getLikesTooltip,
+  getLikeTags,
+} from "../services/pullRequestComments";
 
 export class GitRepositoryPullRequestCommentTreeItem<
   Data extends GitRepositoryPullRequestCommentItem = GitRepositoryPullRequestCommentItem,
@@ -16,7 +22,7 @@ export class GitRepositoryPullRequestCommentTreeItem<
       super.updateFrom(data),
       this.updateLabel(getCommentLabel(data.comment)),
       this.updateDescription(getLikesDescription(data.comment)),
-      this.updateTooltip(getLikesTooltip(data.comment)),
+      this.updateTooltip(getCommentTooltip(data.comment, [getLikesTooltip(data.comment)])),
       ...Object.entries(getLikeTags(data.comment, data.userId)).map(([tag, present]) => this.updateTag(tag, present)),
     ].includes(true);
   }

@@ -1,5 +1,5 @@
 import { CommentThreadStatus } from "azure-devops-node-api/interfaces/GitInterfaces";
-import { TreeItemCollapsibleState } from "vscode";
+import { MarkdownString, TreeItemCollapsibleState } from "vscode";
 import { formatDateTime } from "../../../../../src/common/date/dateFormat";
 import { getStatus } from "../../../../../src/common/fileDecorator/StatusFileDecorationProvider";
 import {
@@ -12,10 +12,16 @@ import {
 } from "../../../../../src/modules/repository/items/GitRepositoryPullRequestCommentThreadItem";
 import { GitRepositoryPullRequestCommentThreadTreeItem } from "../../../../../src/modules/repository/treeItems/GitRepositoryPullRequestCommentThreadTreeItem";
 import { GitRepositoryPullRequestCommentTreeItem } from "../../../../../src/modules/repository/treeItems/GitRepositoryPullRequestCommentTreeItem";
+import { getCommentMarkdown } from "../../../../../src/modules/repository/services/pullRequestComments";
 import { createCommentThreadItem, createPullRequestItem } from "../createCommentThreadItem";
 
 const publishedDate = new Date("2026-11-25T14:05:00Z");
-const firstComment = { id: 1, content: "secret", author: { displayName: "Alex" }, publishedDate };
+const firstComment = { id: 1, content: "Looks **good**", author: { displayName: "Alex" }, publishedDate };
+
+function tooltipValue(treeItem: { tooltip: unknown }) {
+  expect(treeItem.tooltip).toBeInstanceOf(MarkdownString);
+  return (treeItem.tooltip as MarkdownString).value;
+}
 const usersLiked = [
   { id: "me", displayName: "Me" },
   { id: "other", displayName: "Sam" },
@@ -27,13 +33,43 @@ describe("GitRepositoryPullRequestCommentThreadTreeItem", () => {
     treeItem.updateFrom(createCommentThreadItem({ comments: [firstComment] }));
     expect(treeItem.label).toBe(`Alex - ${formatDateTime(publishedDate)}`);
     expect(treeItem.description).toBeUndefined();
-    expect(treeItem.tooltip).toBeUndefined();
+    expect(tooltipValue(treeItem)).toBe(`**Alex** · ${formatDateTime(publishedDate)}\n\nLooks **good**`);
     expect(treeItem.collapsibleState).toBe(TreeItemCollapsibleState.None);
     expect(treeItem.hasTag("gitRepository.pullRequest.likeableComment")).toBe(true);
     expect(treeItem.hasTag("inWeb")).toBe(false);
   });
 
-  test("shows all details, but not the comment", () => {
+  test("marks an empty comment in the tooltip", () => {
+    const treeItem = new GitRepositoryPullRequestCommentThreadTreeItem();
+    treeItem.updateFrom(createCommentThreadItem({ comments: [{ ...firstComment, content: " " }] }));
+    expect(tooltipValue(treeItem)).toBe(`**Alex** · ${formatDateTime(publishedDate)}\n\n_(empty)_`);
+  });
+
+  test("shows the whole discussion in the tooltip", () => {
+    const treeItem = new GitRepositoryPullRequestCommentThreadTreeItem();
+    treeItem.updateFrom(
+      createCommentThreadItem({
+        status: CommentThreadStatus.Active,
+        threadContext: { filePath: "/src/main.ts", leftFileStart: { line: 3 } },
+        comments: [
+          { id: 1, content: "secret", isDeleted: true },
+          { ...firstComment, id: 2 },
+          { id: 3, content: "Agreed", author: { displayName: "Sam" }, publishedDate, usersLiked },
+        ],
+      }),
+    );
+    const date = formatDateTime(publishedDate);
+    expect(tooltipValue(treeItem)).toBe(
+      [
+        "*Active · /src/main.ts:3*",
+        "**(deleted)**\n\n_(deleted)_",
+        `**Alex** · ${date}\n\nLooks **good**`,
+        `**Sam** · ${date}\n\nAgreed\n\nLiked by Me, Sam`,
+      ].join("\n\n---\n\n"),
+    );
+  });
+
+  test("shows the details below the comment", () => {
     const treeItem = new GitRepositoryPullRequestCommentThreadTreeItem();
     treeItem.updateFrom(
       createCommentThreadItem({
@@ -43,7 +79,9 @@ describe("GitRepositoryPullRequestCommentThreadTreeItem", () => {
       }),
     );
     expect(treeItem.description).toBe("main.ts:12 · 1 reply · 👍 2");
-    expect(treeItem.tooltip).toBe("Won't Fix\n/src/main.ts:12\nLiked by Me, Sam");
+    expect(tooltipValue(treeItem)).toBe(
+      `*Won't Fix · /src/main.ts:12*\n\n---\n\n**Alex** · ${formatDateTime(publishedDate)}\n\nLooks **good**\n\nLiked by Me, Sam\n\n---\n\n**Unknown**\n\n_(empty)_`,
+    );
     expect(treeItem.collapsibleState).toBe(TreeItemCollapsibleState.Collapsed);
     expect(treeItem.hasTag("gitRepository.pullRequest.likedComment")).toBe(true);
   });
@@ -80,9 +118,35 @@ test("GitRepositoryPullRequestCommentTreeItem", () => {
   treeItem.updateFrom(item);
   expect(treeItem.label).toBe(`Alex - ${formatDateTime(publishedDate)}`);
   expect(treeItem.description).toBe("👍 2");
-  expect(treeItem.tooltip).toBe("Liked by Me, Sam");
+  expect(tooltipValue(treeItem)).toBe("Looks **good**\n\n---\n\nLiked by Me, Sam");
   expect(treeItem.updateFrom(item)).toBe(false);
   expect(treeItem.updateFrom(createGitRepositoryPullRequestCommentItem(thread, firstComment))).toBe(true);
+});
+
+describe("getCommentMarkdown", () => {
+  test("hides deleted and empty comments", () => {
+    expect(getCommentMarkdown({ content: "secret", isDeleted: true })).toBeUndefined();
+    expect(getCommentMarkdown({ content: "" })).toBeUndefined();
+    expect(getCommentMarkdown({})).toBeUndefined();
+  });
+
+  test("keeps Markdown formatting", () => {
+    const content = "# Title\n\n- item\n\n```ts\nconst x = 1;\n```";
+    expect(getCommentMarkdown({ content })).toBe(content);
+  });
+
+  test("replaces images, which cannot be loaded without authentication", () => {
+    const url = "https://dev.azure.com/org/_apis/git/repositories/r/pullRequests/7/attachments/shot.png";
+    expect(getCommentMarkdown({ content: `See ![shot.png](${url}) and ![](${url})` })).toBe(
+      "See _[image: shot.png]_ and _[image]_",
+    );
+  });
+
+  test("replaces mentions, whose identity is not part of the comment", () => {
+    expect(getCommentMarkdown({ content: "Hi @<E5B2D3A9-1B2C-4D5E-8F90-ABCDEF123456>, see @<abc>" })).toBe(
+      "Hi **@mention**, see **@mention**",
+    );
+  });
 });
 
 describe("web URLs", () => {

@@ -12,7 +12,7 @@ Work items have a generic icon until the icon of their type is loaded.
 
 ### Pull Requests
 
-Comments are shown below pull requests. You can like them and change their status.
+Comments are shown below pull requests. You can like them and change their status. Hovering a comment shows its content with formatting.
 
 Status checks are not shown a second time as "unknown" anymore.
 

@@ -4,10 +4,9 @@ import { getStatus } from "../../../common/fileDecorator/StatusFileDecorationPro
 import { AbstractTreeItem } from "../../../common/treeItems/AbstractTreeItem";
 import { GitRepositoryPullRequestCommentThreadItem } from "../items/GitRepositoryPullRequestCommentThreadItem";
 import {
-  commentThreadStatuses,
   getCommentLabel,
+  getDiscussionTooltip,
   getLikesDescription,
-  getLikesTooltip,
   getLikeTags,
   joinParts,
 } from "../services/pullRequestComments";
@@ -37,13 +36,7 @@ export class GitRepositoryPullRequestCommentThreadTreeItem<
         getLikesDescription(firstComment),
       ]),
     );
-    this.updateTooltip(
-      joinParts("\n", [
-        commentThreadStatuses.find(({ status }) => status === commentThread.status)?.label,
-        location,
-        getLikesTooltip(firstComment),
-      ]),
-    );
+    this.updateTooltip(getDiscussionTooltip(commentThread, [firstComment, ...replies], location));
     this.updateCollapsibleState(
       replies.length > 0 ? TreeItemCollapsibleState.Collapsed : TreeItemCollapsibleState.None,
     );
