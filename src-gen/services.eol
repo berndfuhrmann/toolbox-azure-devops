@@ -41,11 +41,26 @@ operation ServiceMethod requestBody(): String {
 	return "{
 					this.#outputChannel?.appendLine("+ self.logMessage("Started", "") + ");
 					const t0 = performance.now();
-					const result = await " + self.eContainer().apiName() + "." + self.implementation + ";
+					const result = await " + self.implementationExpression() + ";
 					const t1 = performance.now();
 					this.#outputChannel?.appendLine("+ self.logMessage("Finished", "t1 - t0") + ");
 					return result;
 				}";
+}
+
+// Either a call on the api client or, with implementationImport, a verbatim expression
+operation ServiceMethod implementationExpression(): String {
+	if (self.implementationImport.isDefined()) {
+		return self.implementation;
+	}
+	return self.eContainer().apiName() + "." + self.implementation;
+}
+
+operation ServiceMethod getImplementationImport(): String {
+	if (self.implementationImport.isDefined()) {
+		return 'import { ' + self.implementationImportName + ' } from "..' + self.implementationImport + '";';
+	}
+	return "";
 }
 
 // Returns the result or an Exception, never rejects, so that errors end up in the stream as values

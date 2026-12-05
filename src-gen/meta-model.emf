@@ -29,6 +29,10 @@ abstract class AbstractServiceMethod {
 
 class ServiceMethod extends AbstractServiceMethod {
     attr String implementation;
+    // When set, implementation is a complete expression (the api client is available under its apiName, e.g. wikiApi)
+    // and the named symbol is imported from this path (relative to src, e.g. /modules/wiki/fetchWikiPageTree)
+    attr String[?] implementationImport;
+    attr String[?] implementationImportName;
 }
 
 class DelegateToBatchServiceMethod extends AbstractServiceMethod {

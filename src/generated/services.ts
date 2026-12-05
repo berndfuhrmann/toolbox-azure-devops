@@ -43,6 +43,8 @@ import { IWorkItemTrackingProcessApi } from "azure-devops-node-api/WorkItemTrack
 import { IWorkItemTrackingProcessDefinitionsApi } from "azure-devops-node-api/WorkItemTrackingProcessDefinitionsApi";
 import type * as VSSInterfaces from "azure-devops-node-api/interfaces/common/VSSInterfaces";
 
+import { fetchWikiPageTree } from "../modules/wiki/fetchWikiPageTree";
+
 import * as AlertInterfaces from "azure-devops-node-api/interfaces/AlertInterfaces";
 import * as BuildInterfaces from "azure-devops-node-api/interfaces/BuildInterfaces";
 import * as CixInterfaces from "azure-devops-node-api/interfaces/CIXInterfaces";
@@ -2011,12 +2013,83 @@ export class WikiService {
   #apiService: ApiService;
   #outputChannel: OutputChannel;
 
+  #wikis: DeepMap<string, WeakRef<InformationStream<WikiInterfaces.WikiV2[]>>> = new DeepMap();
+
+  #wikisFinalizationRegistry: FinalizationRegistry<string> = new FinalizationRegistry((key) => this.#wikis.delete(key));
+  #pageTree: DeepMap<
+    [string, string, GitInterfaces.GitVersionDescriptor | undefined],
+    WeakRef<InformationStream<WikiInterfaces.WikiPage>>
+  > = new DeepMap();
+
+  #pageTreeFinalizationRegistry: FinalizationRegistry<
+    [string, string, GitInterfaces.GitVersionDescriptor | undefined]
+  > = new FinalizationRegistry((key) => this.#pageTree.delete(key));
+
   constructor(
     @inject(types.ApiService) apiService: ApiService,
     @inject(types.outputChannel) @optional() outputChannel: OutputChannel,
   ) {
     this.#apiService = apiService;
     this.#outputChannel = outputChannel;
+  }
+
+  wikis(project: string, refreshTrigger: Observable<number>) {
+    let entry = this.#wikis.get(project)?.deref();
+    if (!entry) {
+      entry = createInformationStream(async (wikiApi: IWikiApi) => {
+        try {
+          this.#outputChannel?.appendLine(`Started wikiApi.wikis ${project}`);
+          const t0 = performance.now();
+          const result = await wikiApi.getAllWikis(project);
+          const t1 = performance.now();
+          this.#outputChannel?.appendLine(`Finished  ${t1 - t0} wikiApi.wikis ${project}`);
+          return result;
+        } catch (error) {
+          this.#outputChannel?.appendLine(`Failed wikiApi.wikis ${project}` + `: ${error}`);
+          return createException(error);
+        }
+      }, this.#apiService.wikiApi());
+      const weakRef = new WeakRef(entry);
+      this.#wikisFinalizationRegistry.register(weakRef, project);
+      this.#wikis.set(project, weakRef);
+    }
+
+    entry.refreshTriggers.next(refreshTrigger);
+    return entry.values;
+  }
+
+  pageTree(
+    project: string,
+    wikiIdentifier: string,
+    versionDescriptor: GitInterfaces.GitVersionDescriptor | undefined,
+    refreshTrigger: Observable<number>,
+  ) {
+    let entry = this.#pageTree.get([project, wikiIdentifier, versionDescriptor])?.deref();
+    if (!entry) {
+      entry = createInformationStream(async (wikiApi: IWikiApi) => {
+        try {
+          this.#outputChannel?.appendLine(`Started wikiApi.pageTree ${project} ${wikiIdentifier} ${versionDescriptor}`);
+          const t0 = performance.now();
+          const result = await fetchWikiPageTree(wikiApi, project, wikiIdentifier, versionDescriptor);
+          const t1 = performance.now();
+          this.#outputChannel?.appendLine(
+            `Finished  ${t1 - t0} wikiApi.pageTree ${project} ${wikiIdentifier} ${versionDescriptor}`,
+          );
+          return result;
+        } catch (error) {
+          this.#outputChannel?.appendLine(
+            `Failed wikiApi.pageTree ${project} ${wikiIdentifier} ${versionDescriptor}` + `: ${error}`,
+          );
+          return createException(error);
+        }
+      }, this.#apiService.wikiApi());
+      const weakRef = new WeakRef(entry);
+      this.#pageTreeFinalizationRegistry.register(weakRef, [project, wikiIdentifier, versionDescriptor]);
+      this.#pageTree.set([project, wikiIdentifier, versionDescriptor], weakRef);
+    }
+
+    entry.refreshTriggers.next(refreshTrigger);
+    return entry.values;
   }
 }
 

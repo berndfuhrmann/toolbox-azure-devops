@@ -350,7 +350,11 @@
     </serviceMethod>
   </service>
   <service name="Locations">
-    <serviceMethod name="connectionData" outputType="LocationsInterfaces.ConnectionData" implementation="getConnectionData()" />
+    <serviceMethod
+      name="connectionData"
+      outputType="LocationsInterfaces.ConnectionData"
+      implementation="getConnectionData()"
+    />
   </service>
   <service name="Management" />
   <service name="Notification" />
@@ -403,7 +407,22 @@
   <service name="Test" />
   <service name="TestPlan" />
   <service name="TestResults" typeImport="Test" typeImportName="Test" />
-  <service name="Wiki" />
+  <service name="Wiki">
+    <serviceMethod name="wikis" outputType="WikiInterfaces.WikiV2[]" implementation="getAllWikis(project)">
+      <parameter name="project" type="string" />
+    </serviceMethod>
+    <serviceMethod
+      name="pageTree"
+      outputType="WikiInterfaces.WikiPage"
+      implementation="fetchWikiPageTree(wikiApi, project, wikiIdentifier, versionDescriptor)"
+      implementationImport="/modules/wiki/fetchWikiPageTree"
+      implementationImportName="fetchWikiPageTree"
+    >
+      <parameter name="project" type="string" />
+      <parameter name="wikiIdentifier" type="string" />
+      <parameter name="versionDescriptor" type="GitInterfaces.GitVersionDescriptor | undefined" />
+    </serviceMethod>
+  </service>
   <service name="Work">
     <serviceMethod
       name="teamSettings"
@@ -769,10 +788,13 @@
   <treeProvider
     name="WikiTreeProvider"
     module="wiki"
-    treePartProvider="AccountRootUnwrappingTreePartProvider,ProjectUnwrappingTreePartProvider"
+    treePartProvider="WikiRootDeduplicatingTreePartProvider,WikiRootCombiningTreePartProvider,AccountRootUnwrappingTreePartProvider,ProjectUnwrappingTreePartProvider,WikiTreePartProvider,WikiPageTreePartProvider,PinnedWikiTreePartProvider"
   >
-    <treeProviderRule treePartProvider="AccountRootUnwrappingTreePartProvider" />
+    <treeProviderRule treePartProvider="WikiRootDeduplicatingTreePartProvider" />
     <treeProviderRule treeitem="AccountTreeItem" treePartProvider="ProjectUnwrappingTreePartProvider" />
+    <treeProviderRule treeitem="ProjectTreeItem" treePartProvider="WikiTreePartProvider" />
+    <treeProviderRule treeitem="WikiTreeItem" treePartProvider="WikiPageTreePartProvider" />
+    <treeProviderRule treeitem="WikiPageTreeItem" treePartProvider="WikiPageTreePartProvider" />
   </treeProvider>
   <treeProvider
     name="TestPlanTreeProvider"
@@ -802,8 +824,8 @@
   <view name="Repository" viewId="repository" contextualTitle="Repositories" icon="resources/dark/git.svg" />
   <view name="Pipeline" viewId="pipeline" contextualTitle="Pipelines" icon="resources/dark/pipeline.svg" />
   <!--view name="Dashboard" viewId="dashboard" contextualTitle="Dashboards" icon="resources/dark/dashboard.svg" /-->
-  <!-- <view name="Wiki" viewId="wiki" contextualTitle="Wiki" icon="resources/icons/wiki.svg" />
-  <view name="TestPlan" viewId="testPlan" contextualTitle="Test Plans" icon="resources/icons/test-plan.svg" /-->
+  <view name="Wiki" viewId="wiki" contextualTitle="Wikis" icon="resources/dark/wiki.svg" />
+  <!-- <view name="TestPlan" viewId="testPlan" contextualTitle="Test Plans" icon="resources/icons/test-plan.svg" /-->
   <view name="Agents" viewId="agents" contextualTitle="Agents" icon="resources/icons/agents.svg" />
 
   <treepartprovider
@@ -1489,6 +1511,22 @@
     <entry key="sprints" childTreePartProvider="CurrentSprintUnwrappingTreePartProvider" />
     <entry key="backlog" childTreePartProvider="BacklogStaticTreePartProvider" />
   </combiningTreePartProvider>
+
+  <!-- Wiki -->
+  <treepartprovider name="WikiTreePartProvider" module="wiki" pinnable="true" produces="WikiTreeItem" />
+  <treepartprovider name="WikiPageTreePartProvider" module="wiki" produces="WikiPageTreeItem" />
+  <treepartprovider name="PinnedWikiTreePartProvider" module="wiki" produces="WikiTreeItem" />
+  <treeItem name="WikiTreeItem" module="wiki" item="WikiItem" inWeb="true" refreshable="true" pinnable="true" />
+  <treeItem name="WikiPageTreeItem" module="wiki" item="WikiPageItem" inWeb="true" refreshable="true" />
+  <combiningTreePartProvider name="WikiRootCombiningTreePartProvider">
+    <entry key="pinnedWikis" childTreePartProvider="PinnedWikiTreePartProvider" />
+    <entry key="accounts" childTreePartProvider="AccountRootUnwrappingTreePartProvider" />
+  </combiningTreePartProvider>
+  <deduplicatingTreePartProvider
+    name="WikiRootDeduplicatingTreePartProvider"
+    innerTreePartProvider="WikiRootCombiningTreePartProvider"
+    dedupePredicate="dedupePinnedWikis"
+  />
 
   <!-- Agents -->
   <combiningTreePartProvider name="AgentsRootCombiningTreePartProvider">

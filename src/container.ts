@@ -26,6 +26,7 @@ import { PersonalAccessTokenAuthenticationMethod } from "./modules/core/authenti
 import { BuildLogTextDocumentContentProviderPart } from "./modules/pipeline/BuildLogTextDocumentContentProviderPart";
 import { PipelineDefinitionTextDocumentContentProviderPart } from "./modules/pipeline/PipelineDefinitionTextDocumentContentProviderPart";
 import { RepositoryItemTextDocumentContentProviderPart } from "./modules/repository/RepositoryItemTextDocumentContentProviderPart";
+import { WikiPageTextDocumentContentProviderPart } from "./modules/wiki/WikiPageTextDocumentContentProviderPart";
 import { SettingsService } from "./common/SettingsService";
 
 export function createContainer(context: vscode.ExtensionContext) {
@@ -70,6 +71,10 @@ export function createContainer(context: vscode.ExtensionContext) {
   container
     .bind<RepositoryItemTextDocumentContentProviderPart>(types.TextDocumentContentProviderPart)
     .to(RepositoryItemTextDocumentContentProviderPart)
+    .inSingletonScope();
+  container
+    .bind<WikiPageTextDocumentContentProviderPart>(types.TextDocumentContentProviderPart)
+    .to(WikiPageTextDocumentContentProviderPart)
     .inSingletonScope();
   container
     .bind<CombinedTextDocumentContentProvider>(types.CombinedTextDocumentContentProvider)

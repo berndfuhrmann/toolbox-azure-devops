@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Wikis
+
+A new "Wikis" view lists the project wikis and code wikis of each project with their page hierarchy. Clicking a page opens its markdown read-only, so VS Code's markdown preview can show it. Wikis can be pinned, and wikis and pages can be opened in the browser. Servers without the wiki API show "Wikis are not supported by this server".
+
 ### Dates
 
 Dates are easier to read, e.g. `Nov 25, 2026` instead of `11/25/2026`.
