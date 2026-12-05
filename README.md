@@ -17,7 +17,7 @@ The extension then tests the connection. If it fails, you can still save the org
 
 ## Tree Views
 
-The extension provides four views into your Azure DevOps data.
+The extension provides five views into your Azure DevOps data.
 
 ### Work Items
 
@@ -26,11 +26,14 @@ The extension provides four views into your Azure DevOps data.
 - Work item details: comments, history, and attachments
 - Linked items: commits, pull requests, branches, builds, and related work items
 - Edit work items: change state, title, effort, and assignee
+- Copy the ID of a work item, download attachments
 
 ### Repositories
 
 - Repository files, commits, branches, and tags
-- Pull requests with reviewers, statuses, comments, and linked work items
+- Pull requests with reviewers, status checks, and linked work items
+- Pull request comment threads: hover a comment to read it with formatting, like it, or change the status of the thread
+- Rename pull requests
 - Open files in the editor or in the Azure DevOps web portal
 
 ![Repository tree view](docs/screenshot1.png)
@@ -42,6 +45,12 @@ The extension provides four views into your Azure DevOps data.
 - Create, rename, and delete folders
 - Run, cancel, and re-run pipelines
 - Rename and delete pipelines
+
+### Wikis
+
+- Project wikis and code wikis with their page hierarchy
+- Open a page as read-only markdown, then use VS Code's markdown preview to read it
+- Servers without the wiki API show "Wikis are not supported by this server"
 
 ### Agents
 
@@ -56,11 +65,13 @@ Some tree items support:
 - **Open in Web**: View items in the Azure DevOps web portal
 - **Refresh**: Manually refresh tree data (configurable auto-refresh is also available)
 
+If a request fails, the error is shown as an item in the tree and the request is retried with the next refresh.
+
 ## Configuration
 
-Extension settings (Ctrl+, → Extensions → Azure DevOps Toolbox):
+Extension settings (Ctrl+, → Extensions → Azure Devops Toolbox):
 
-- **Auto-refresh interval**: How often to automatically refresh tree data (in milliseconds)
+- **Auto-refresh interval**: How often to automatically refresh tree data (in milliseconds). Auto-refresh is off until a value is set.
 - **Unwrap accounts**: Show account items directly when only one account exists
 - **Unwrap projects**: Show project items directly when only one project exists per account
 
