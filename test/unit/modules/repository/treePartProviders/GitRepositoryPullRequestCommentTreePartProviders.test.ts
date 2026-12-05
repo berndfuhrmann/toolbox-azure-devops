@@ -133,12 +133,20 @@ describe("GitRepositoryPullRequestCommentThreadTreePartProvider", () => {
   });
 });
 
-test("GitRepositoryPullRequestCommentTreePartProvider emits replies and their changes", () => {
+test("GitRepositoryPullRequestCommentTreePartProvider emits all comments and their changes", () => {
   const context = new BehaviorSubject(createCommentThreadItem({ comments: [{ id: 1 }, { id: 2 }] }));
   const provider = new GitRepositoryPullRequestCommentTreePartProvider(GitRepositoryPullRequestCommentTreeItem);
   const emissions: ItemInformation<any>[] = [];
   provider.getItems(context).subscribe((information) => emissions.push(information));
-  expect([...emissions[0].changes.added.keys()]).toEqual(["2"]);
+  expect([...emissions[0].changes.added.keys()]).toEqual(["1", "2"]);
   context.next({ ...context.value, replies: [{ id: 2 }, { id: 3 }] });
   expect([...emissions[1].changes.added.keys()]).toEqual(["3"]);
+});
+
+test("GitRepositoryPullRequestCommentTreePartProvider emits no children for a single comment", () => {
+  const context = new BehaviorSubject(createCommentThreadItem({ comments: [{ id: 1 }] }));
+  const provider = new GitRepositoryPullRequestCommentTreePartProvider(GitRepositoryPullRequestCommentTreeItem);
+  const emissions: ItemInformation<any>[] = [];
+  provider.getItems(context).subscribe((information) => emissions.push(information));
+  expect([...emissions[0].changes.added.keys()]).toEqual([]);
 });

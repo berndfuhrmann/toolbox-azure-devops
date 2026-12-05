@@ -27,6 +27,9 @@ import { types } from "./types";
 [%=apiImport%]
 [%}%]
 import type * as VSSInterfaces from "azure-devops-node-api/interfaces/common/VSSInterfaces";
+[%for (implementationImport in ServiceMethod.all.collect(method: ServiceMethod | method.getImplementationImport()).select(i | i.size() > 0).asSet().sortBy(s|s)){%]
+[%=implementationImport%]
+[%}%]
 
 [%for (serviceImport in Service.all.collect(service: Service | service.getTypeImport()).asSet().sortBy(s|s)){%]
 [%=serviceImport%]

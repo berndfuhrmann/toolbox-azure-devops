@@ -11,6 +11,10 @@ The new **Inbox** view shows what needs your attention, across all organizations
 
 **Mark as Done** moves an entry to the _Done_ group. It comes back when somebody else does something relevant, e.g. adds a comment, or when there is a new merge conflict. This is stored on your machine only and changes nothing in Azure DevOps. **Move Back** undoes it.
 
+### Wikis
+
+A new "Wikis" view lists the project wikis and code wikis of each project with their page hierarchy. Clicking a page opens its markdown read-only, so VS Code's markdown preview can show it. Wikis can be pinned, and wikis and pages can be opened in the browser. Servers without the wiki API show "Wikis are not supported by this server".
+
 ### Dates
 
 Dates are easier to read, e.g. `Nov 25, 2026` instead of `11/25/2026`.
@@ -21,7 +25,7 @@ Work items have a generic icon until the icon of their type is loaded.
 
 ### Pull Requests
 
-Comments are shown below pull requests. You can like them and change their status.
+Comments are shown below pull requests. You can like them and change their status. Hovering a comment shows its content with formatting.
 
 Status checks are not shown a second time as "unknown" anymore.
 

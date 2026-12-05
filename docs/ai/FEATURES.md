@@ -124,6 +124,18 @@ The extension provides full pipeline management capabilities with a hierarchical
   - Access run artifacts
   - View run timeline and logs
 
+## Wiki Features
+
+The Wikis view shows the wikis of each project, read-only.
+
+- **Browse Wikis**: Project wikis and code wikis (published from a git repository) are listed per project. Code wikis show the published branch; only the first published branch is browsed.
+- **Page Hierarchy**: Pages appear in the order defined in Azure DevOps, with sub pages nested. The whole hierarchy of a wiki is loaded with one request.
+- **View Pages**: Clicking a page opens its markdown in a read-only document (`.md`), so VS Code's markdown preview can render it.
+- **Pin Wikis**: Pin frequently used wikis to the top of the view.
+- **Open in Web**: Open a wiki or a page in the browser.
+- **Server Compatibility**: Works with Azure DevOps Services and on-premise servers that have the Wiki API. Servers without it show "Wikis are not supported by this server".
+- **Not yet**: Editing, creating or deleting pages, search, choosing the branch of a code wiki.
+
 ## Common Features
 
 These features are available across both Repository and Pipeline views:
@@ -252,7 +264,6 @@ Based on the service model, the extension has infrastructure for (but may not fu
 
 - Release management
 - Work item tracking integration
-- Wiki integration
 - Test plans and results
 - Policy management
 - Task agents

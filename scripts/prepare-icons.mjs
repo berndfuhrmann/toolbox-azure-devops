@@ -36,6 +36,8 @@ const icons = {
   dashboard: "@tabler/icons/icons/outline/dashboard.svg",
   "work-item": "@tabler/icons/icons/outline/checkbox.svg",
   wiki: "@tabler/icons/icons/outline/notebook.svg",
+  "wiki-code": "@tabler/icons/icons/outline/book-2.svg",
+  "wiki-page": "@tabler/icons/icons/outline/file-text.svg",
   "test-plan": "@tabler/icons/icons/outline/test-pipe.svg",
   agents: "@tabler/icons/icons/outline/cpu.svg",
   pool: "@tabler/icons/icons/outline/stack.svg",
