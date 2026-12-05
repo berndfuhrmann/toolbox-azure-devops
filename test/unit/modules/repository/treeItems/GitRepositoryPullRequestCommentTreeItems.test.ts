@@ -18,7 +18,7 @@ import { createCommentThreadItem, createPullRequestItem } from "../createComment
 const publishedDate = new Date("2026-11-25T14:05:00Z");
 const firstComment = { id: 1, content: "Looks **good**", author: { displayName: "Alex" }, publishedDate };
 
-function tooltipValue(treeItem: { tooltip: unknown }) {
+function tooltipValue(treeItem: { tooltip?: unknown }) {
   expect(treeItem.tooltip).toBeInstanceOf(MarkdownString);
   return (treeItem.tooltip as MarkdownString).value;
 }
